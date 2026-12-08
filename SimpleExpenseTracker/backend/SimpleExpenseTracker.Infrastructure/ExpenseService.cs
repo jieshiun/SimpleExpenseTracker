@@ -38,7 +38,12 @@ public sealed class ExpenseService(ExpenseDbContext db) : IExpenseService
         if (q.CategoryId.HasValue) rows = rows.Where(t => t.CategoryId == q.CategoryId);
         if (q.AccountId.HasValue) rows = rows.Where(t => t.AccountId == q.AccountId);
         var total = await rows.CountAsync(ct);
-        var items = await rows.OrderByDescending(t => t.TransactionDate).ThenByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id).Skip((q.Page - 1) * q.PageSize).Take(q.PageSize).ToListAsync(ct);
+        // Amount is stored as TEXT. REAL preserves cent ordering within the validated
+        // amount range (< 10^12); never sort the text representation lexicographically.
+        var ordered = q.Sort == TransactionSort.AmountDescending
+            ? rows.OrderByDescending(t => (double)t.Amount).ThenByDescending(t => t.TransactionDate).ThenByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id)
+            : rows.OrderByDescending(t => t.TransactionDate).ThenByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id);
+        var items = await ordered.Skip((q.Page - 1) * q.PageSize).Take(q.PageSize).ToListAsync(ct);
         return new(items.Select(Map).ToArray(), total, q.Page, q.PageSize);
     }
     public async Task<TransactionDto> TransactionAsync(int id, CancellationToken ct) => Map(await Transactions.AsNoTracking().SingleOrDefaultAsync(t => t.Id == id && !t.IsDeleted, ct) ?? throw Missing());

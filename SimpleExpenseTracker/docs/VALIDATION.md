@@ -130,3 +130,20 @@
 - 被修改的結構、空 migration 紀錄、未知／較新版本、外鍵失效及錯誤金額回 400；現有帳本維持原內容。
 - 前端 17 個測試通過，新增舊版升級提示與確認前不寫入驗證。TypeScript、Vite、PWA 建置成功。
 - 不新增 migration，使用現有 migration 升級副本；未更新實際容器。
+
+## iPhone 表單聚焦自動放大修正（2026/12/08）
+
+- 備註、日期與下拉選單原本會繼承 label 的 13px 字級。input／select／textarea 改為至少 16px，避免 iPhone Safari 因小字體控制項聚焦而自動放大；金額輸入仍保留 44px。
+- viewport 維持 width=device-width、initial-scale=1.0，不禁止使用者手動縮放。
+- TypeScript 與 17 個既有前端測試通過；Vite production build 與 PWA service worker 生成成功。
+- 尚未在 iPhone 11 實機驗收，也尚未更新部署容器。更新後需關閉舊網頁／PWA 再開啟；若網站本身的頁面縮放已調整，先恢復 100%，再測試操作人下拉選單與交易備註的聚焦／收起鍵盤。
+- 此修正針對表單聚焦縮放；首次開頁若仍異常放大，需另外確認 Safari 網站頁面縮放設定與是否已載入新版資源。
+
+## 分類支出明細（2026/12/08）
+
+- 首頁與統計頁可點選圓餅圖區塊或分類列表，開啟該分類的支出明細。
+- 明細沿用選定月份與收支歸屬，顯示備註、日期、帳戶、歸屬與金額；依金額由高到低，每頁 50 筆，同金額依日期／建立時間／ID 遞減。
+- Transactions API 新增 sort=AmountDescending；預設仍為 DateDescending，沒有 schema 或 migration 變更。SQLite 金額以 TEXT 儲存，排序轉 REAL；既有金額上限內可區分分位差異，不改動金額保存或統計計算。
+- API 測試驗證跨三頁的全域數值排序、極大金額的一分差異、月份／歸屬／支出／分類篩選與排除軟刪除；無效 sort 回 400。
+- 明細互動測試驗證篩選參數、分頁、錯誤重試及空清單。
+- 後端 Release 47 個測試通過，建置零警告零錯誤；前端 19 個測試、TypeScript、Vite 與 PWA 建置通過。尚未完成實機／瀏覽器視覺驗收或更新部署容器。

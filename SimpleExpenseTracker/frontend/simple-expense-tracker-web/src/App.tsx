@@ -13,6 +13,7 @@ import TransactionList from "./TransactionList";
 import Settings from "./Settings";
 import FamilySettings from "./FamilySettings";
 import BackupSettings from "./BackupSettings";
+import CategoryDetails from "./CategoryDetails";
 import RecurringPage from "./RecurringPage";
 import { familyQuery, rememberedActor, rememberActor } from "./family";
 import {
@@ -58,6 +59,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [form, setForm] = useState<{ transaction?: Transaction } | null>(null);
+  const [detailCategory, setDetailCategory] = useState<CategoryStat | null>(null);
   const [summary, setSummary] = useState<Summary>({
     income: 0,
     expense: 0,
@@ -305,7 +307,7 @@ export default function App() {
               }
             >
               {(tab === "home" || tab === "chart") && (
-                <CategoryChart data={categoryStats} total={summary.expense} />
+                <CategoryChart data={categoryStats} total={summary.expense} onSelect={category => { if (!loading) setDetailCategory(category); }} />
               )}
               {(tab === "home" || tab === "list") && (
                 <section className="card">
@@ -409,6 +411,7 @@ export default function App() {
           </div>
         ))}
       </nav>
+      {detailCategory && <CategoryDetails key={`${detailCategory.categoryId}:${query}`} category={detailCategory} query={query} monthLabel={`${month.getFullYear()} 年 ${month.getMonth() + 1} 月`} revision={revision} onClose={() => setDetailCategory(null)} />}
       {form && (
         <TransactionForm
           key={

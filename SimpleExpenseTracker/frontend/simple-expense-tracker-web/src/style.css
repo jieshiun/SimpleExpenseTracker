@@ -15,7 +15,8 @@ body {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 button,
@@ -403,9 +404,13 @@ label select {
   margin-top: 8px;
 }
 input,
-select {
+select,
+textarea {
   min-width: 0;
   max-width: 100%;
+  /* iPhone Safari zooms focused controls below 16px, including those inheriting
+     the 13px label font. Keep manual pinch zoom available via the viewport. */
+  font-size: max(16px, 1rem);
   border: 1px solid #e0e6dc;
   border-radius: 9px;
   padding: 11px 12px;
@@ -914,3 +919,13 @@ th:first-child {
 .recurring-actions { display:flex; gap:8px; flex-wrap:wrap; }
 .recurring-filters { display:flex; gap:12px; }
 .recurring-badge { display:inline-block; font-size:11px; color:#39715b; background:#edf6ee; border-radius:6px; padding:3px 6px; margin-left:6px; }
+
+.category-link { width: 100%; text-align: left; min-height: 44px; border-radius: 8px; }
+.category-link:hover { background: #f1f5ed; }
+.category-help { grid-column: 1 / -1; margin-top: 12px; }
+.category-detail-count { margin-top: 16px; font-size: 14px; }
+.category-detail-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.category-detail-list li { display: flex; align-items: start; gap: 12px; padding: 16px 0; border-bottom: 1px solid #edf0e7; }
+.category-detail-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.category-detail-copy > strong { font-size: 15px; }
+.category-detail-amount { max-width: 45%; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }

@@ -52,6 +52,25 @@ public abstract class ApiTestBase : IDisposable
 
 public class ApiTests : ApiTestBase
 {
+    [Fact]
+    public async Task CategoryDetailsSortNumericallyAcrossPagesAndKeepFilters()
+    {
+        var input = (await Input()) with { Ownership = OwnershipKind.Shared, OwnerMemberId = null };
+        decimal[] amounts = [9, 1000, 99.99m, 999999999999.98m, 999999999999.99m, .01m];
+        foreach (var amount in amounts) await Create(input with { Amount = amount });
+        await Create(input with { Amount = 9999, TransactionDate = new DateTime(2026, 9, 3) });
+        await Create(await Input(amount: 8888)); // personal: excluded by the shared filter
+        await Create(await Input(TransactionType.Income, 7777));
+        var removed = await Create(input with { Amount = 6666 }); await DeleteTransaction(removed.Id);
+        var found = new List<decimal>();
+        for (var page = 1; page <= 3; page++)
+        {
+            var result = (await Client.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?year=2026&month=10&type=Expense&categoryId={input.CategoryId}&ownership=Shared&sort=AmountDescending&pageSize=2&page={page}", Json))!;
+            Assert.Equal(amounts.Length, result.Total); found.AddRange(result.Items.Select(t => t.Amount));
+        }
+        Assert.Equal(amounts.OrderDescending(), found);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/transactions?sort=99")).StatusCode);
+    }
     [Theory]
     [InlineData(TransactionType.Expense)]
     [InlineData(TransactionType.Income)]

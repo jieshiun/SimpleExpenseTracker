@@ -71,9 +71,11 @@ export function SummaryCards({ data }: { data: Summary }) {
 export function CategoryChart({
   data,
   total,
+  onSelect,
 }: {
   data: CategoryStat[];
   total: number;
+  onSelect: (category: CategoryStat) => void;
 }) {
   return (
     <section className="card category-card">
@@ -95,6 +97,8 @@ export function CategoryChart({
                   paddingAngle={3}
                   stroke="none"
                   isAnimationActive={false}
+                  onClick={(_, index) => { if (data[index]) onSelect(data[index]); }}
+                  style={{ cursor: "pointer" }}
                 >
                   {data.map((d, i) => (
                     <Cell key={d.categoryId} fill={colors[i % colors.length]} />
@@ -110,7 +114,7 @@ export function CategoryChart({
           </div>
           <div className="legend">
             {data.map((d, i) => (
-              <div className="legend-row" key={d.categoryId}>
+              <button type="button" className="legend-row category-link" key={d.categoryId} onClick={() => onSelect(d)} aria-label={`查看${d.categoryName}支出明細`}>
                 <span
                   className="legend-dot"
                   style={{ background: colors[i % colors.length] }}
@@ -120,9 +124,10 @@ export function CategoryChart({
                 <span className="legend-percent">
                   {d.percentage.toFixed(1)}%
                 </span>
-              </div>
+              </button>
             ))}
           </div>
+          <p className="muted category-help">點選圓餅圖或分類，查看金額由高到低的明細。</p>
         </div>
       ) : (
         <div className="empty chart-empty">

@@ -32,8 +32,10 @@ public sealed record AccountInput
     [Range(typeof(decimal), "-999999999999.99", "999999999999.99")] public decimal InitialBalance { get; init; }
     public bool IsActive { get; init; } = true;
 }
+public enum TransactionSort { DateDescending, AmountDescending }
 public sealed record TransactionQuery
 {
+    [EnumDataType(typeof(TransactionSort))] public TransactionSort Sort { get; init; }
     [EnumDataType(typeof(OwnershipKind))] public OwnershipKind? Ownership { get; init; }
     [Range(1, int.MaxValue)] public int? OwnerMemberId { get; init; }
     public bool Deleted { get; init; }

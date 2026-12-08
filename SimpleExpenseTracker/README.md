@@ -253,7 +253,7 @@ SimpleExpenseTracker/
 | `/api/statistics/categories?year=2026&month=10&type=Expense` | GET 分類金額與百分比 |
 | `/api/statistics/monthly?months=6` | GET 截至伺服器目前月份的連續月份統計，含零交易月份 |
 
-交易查詢接受 `year, month, type, categoryId, accountId, ownership, ownerMemberId, deleted, page, pageSize`；指定 month 時必須提供 year。分頁預設 1／50，pageSize 最大 100。回傳 `{ items, total, page, pageSize }`，排序為日期、建立時間及 ID 遞減。
+交易查詢接受 `year, month, type, categoryId, accountId, ownership, ownerMemberId, deleted, page, pageSize, sort`；指定 month 時必須提供 year。分頁預設 1／50，pageSize 最大 100。回傳 `{ items, total, page, pageSize }`，預設排序為日期、建立時間及 ID 遞減；`sort=AmountDescending` 依金額遞減，同金額再依日期、建立時間與 ID 排序。首頁與統計頁可點選圓餅圖或分類，查看所選月份與歸屬下的分類支出明細，每頁 50 筆。
 
 交易 JSON 範例（分類／帳戶／操作人成員 ID 需先 GET 查詢，不可假設固定值；每筆新交易產生不同 UUID，重試同一筆沿用）：
 
