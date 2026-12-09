@@ -147,3 +147,13 @@
 - API 測試驗證跨三頁的全域數值排序、極大金額的一分差異、月份／歸屬／支出／分類篩選與排除軟刪除；無效 sort 回 400。
 - 明細互動測試驗證篩選參數、分頁、錯誤重試及空清單。
 - 後端 Release 47 個測試通過，建置零警告零錯誤；前端 19 個測試、TypeScript、Vite 與 PWA 建置通過。尚未完成實機／瀏覽器視覺驗收或更新部署容器。
+
+## Safari 表單聚焦縮放第二次相容處理（2026/12/09）
+
+- 使用者確認已能開啟分類明細，且初始畫面正常，但交易備註仍會聚焦放大並保留放大比例。前次 16px 修正不足以處理此實機情況，不能視為已完成實機驗收。
+- React 掛載與自動聚焦之前，僅對 iPhone／iPad Safari 或其 standalone PWA 的 viewport 加入 maximum-scale=1，抑制表單聚焦自動縮放；依 WebKit iOS 10+ 的行為，Safari 仍允許手動 pinch zoom。保留原本 width、initial-scale、viewport-fit 指令，不加入 user-scalable=no。
+- Android、桌面 Safari、可辨識的其他 iOS 瀏覽器與嵌入式 webview 不套用此處理，避免限制其他瀏覽器的手動縮放；原有至少 16px 表單字級保留。
+- 4 個新增測試涵蓋 Safari、PWA、iPad 桌面 UA、其他瀏覽器排除、重複呼叫與 viewport 指令保存。前端 23 個測試、TypeScript、Vite 與 PWA 建置通過。後端未變更，沒有重跑後端測試。
+- 執行環境無法解析 money.ivancheng.tw，未直接確認線上 CSS，也無 iPhone 實機可重現；需部署本次版本後驗證備註聚焦、鍵盤收起、儲存返回與手動雙指縮放。尚未提交、推送或更新容器。
+
+技術依據：https://webkit.org/blog/7367/new-interaction-behaviors-in-ios-10/ 與 https://www.telerik.com/products/aspnet-ajax/documentation/knowledge-base/common-disable-autozoom-input-safari-iphone 。

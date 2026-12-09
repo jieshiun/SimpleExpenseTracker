@@ -18,6 +18,8 @@
 
 同一提交修正 iPhone Safari 表單聚焦放大：input／select／textarea 字級至少 16px，避免繼承標籤的 13px 字級；金額欄位維持 44px，viewport 保留手動縮放。修正適用網頁與 PWA，尚待 iPhone 實機確認。
 
+2026/12/09 使用者回報備註仍會聚焦放大，已補上 iOS Safari／其 PWA 專用相容處理：React 掛載前加入 viewport 的 `maximum-scale=1`，抑制自動聚焦縮放；Safari 的手動縮放依 WebKit iOS 10+ 行為保留。Android、桌面及其他可辨識的瀏覽器不套用。前端 23 個測試與建置通過，本次處理仍待部署及 iPhone 實機驗證。
+
 - Phase 1：Solution、分層架構、EF Core InitialCreate、預設資料，已驗證並提交。
 - Phase 2：交易／分類／帳戶 API、驗證、API 測試，已驗證並提交。
 - Phase 3：手機記帳流程、帳目清單、新增／編輯／刪除，已驗證並提交。

@@ -2,6 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./style.css";
+import { configureSafariViewport } from "./safariViewport";
+// Configure before React can mount and focus a dialog field.
+configureSafariViewport(document, navigator);
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
